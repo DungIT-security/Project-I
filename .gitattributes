@@ -1,0 +1,1 @@
+data/raw/cse_cic_ids2018/*.csv filter=lfs diff=lfs merge=lfs -text

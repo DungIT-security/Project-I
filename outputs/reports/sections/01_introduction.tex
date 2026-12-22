@@ -1,0 +1,33 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Bối cảnh và vấn đề an ninh mạng}
+
+Sự mở rộng nhanh chóng của hạ tầng điện toán đám mây, dịch vụ web và hệ thống mạng doanh nghiệp đã kéo theo sự gia tăng cả về quy mô lẫn mức độ tinh vi của các cuộc tấn công mạng. Trong các hệ thống giám sát và phân tích mối đe dọa mạng (\textit{Cyber Threat Intelligence --- CTI}), dữ liệu lưu lượng mạng ở cấp độ luồng (\textit{network flow}) chứa lượng thông tin lớn được ghi nhận liên tục từ nhiều giao thức và dịch vụ khác nhau. Tuy nhiên, các hệ thống phát hiện xâm nhập truyền thống dựa trên tập luật tĩnh hoặc chữ ký (\textit{signature-based IDS}) gặp nhiều hạn chế khi lưu lượng thay đổi cấu trúc, lưu lượng bình thường (\textit{Benign}) chiếm tỷ trọng áp đảo, hoặc xuất hiện đa dạng hình thái tấn công từ từ chối dịch vụ (\textit{DoS}), mạng botnet (\textit{Bot}) đến tấn công ứng dụng web (\textit{Brute Force -Web}, \textit{Brute Force -XSS}, \textit{SQL Injection}).
+
+Do đó, việc ứng dụng học máy (\textit{Machine Learning}) để tự động phân tích các đặc trưng thống kê lưu lượng mạng và phân loại mối đe dọa trở thành một hướng tiếp cận thiết thực~\cite{hasan2024}. Báo cáo này trình bày nghiên cứu và đánh giá thực nghiệm một hệ thống phân loại đa lớp dựa trên \textbf{Random Forest Classifier} đối với tập dữ liệu lưu lượng mạng \textbf{CSE-CIC-IDS2018}, đồng thời phân tích sâu ý nghĩa học thuật và giá trị vận hành thực tế tại trung tâm điều hành an ninh mạng (SOC).
+
+\subsection{Phát biểu bài toán}
+
+Bài toán được đặt ra là \textbf{phân loại đa lớp có giám sát} (\textit{multi-class classification}) trên dữ liệu lưu lượng mạng dạng bảng được trích xuất bởi công cụ \textbf{CICFlowMeter} từ bộ dữ liệu \textbf{CSE-CIC-IDS2018}~\cite{csecicids2018}.
+
+Cho một vector đặc trưng đầu vào $\mathbf{x}_i \in \mathbb{R}^{78}$ biểu diễn các thống kê của một luồng mạng (bao gồm cổng đích, giao thức, thời lượng luồng, kích thước cửa sổ TCP khởi tạo, thống kê kích thước gói tin và tốc độ truyền tải), mô hình cần ánh xạ:
+\begin{equation}
+f: \mathbf{x}_i \rightarrow \hat{y}_i \in \{0, 1, 2, 3, 4, 5, 6\}
+\end{equation}
+tương ứng với 7 lớp lưu lượng được khảo sát trên 3 ngày thu thập (\texttt{02/03/2018}, \texttt{16/02/2018}, \texttt{23/02/2018}): \texttt{Benign}, \texttt{Bot}, \texttt{Brute Force -Web}, \texttt{Brute Force -XSS}, \texttt{DoS attacks-Hulk}, \texttt{DoS attacks-SlowHTTPTest}, và \texttt{SQL Injection}. Thách thức trọng tâm của bài toán nằm ở quy mô dữ liệu lớn (hơn 3,14 triệu bản ghi thô chứa nhiễu định dạng, giá trị vô cực và khuyết thiếu) kết hợp với \textbf{sự mất cân bằng lớp cực đoan}, khi lớp \texttt{Benign} chiếm tới 71,67\% sau làm sạch trong khi các lớp tấn công web như \texttt{SQL Injection} chỉ có 53 mẫu (0,0017\%).
+
+\subsection{Tóm tắt hướng tiếp cận}
+
+Hệ thống đề xuất được tổ chức thành một quy trình xử lý và đánh giá khép kín gồm hai pha chính (Hình~\ref{fig:intro_pipeline}):
+\begin{enumerate}
+    \item \textbf{Làm sạch và chuẩn hóa dữ liệu lưu lượng}: Hợp nhất dữ liệu từ 3 ngày thu thập, loại bỏ bản ghi tiêu đề lặp bị lẫn trong dữ liệu, quy đổi toàn bộ giá trị vô cực sang khuyết thiếu, kiểm soát ngưỡng thiếu dữ liệu ở mức 11,78\%~\cite{hasan2024} kết hợp loại bỏ bản ghi khuyết thiếu, loại bỏ trường dấu thời gian nhằm tránh rò rỉ thông tin thời điểm thu thập, và mã hóa nhãn phân loại sang dạng số nguyên từ 0 đến 6. Tập dữ liệu hoàn chỉnh gồm \textbf{3.135.966 mẫu $\times$ 78 đặc trưng số}.
+    \item \textbf{Huấn luyện và đánh giá Random Forest Classifier}: Chia tập dữ liệu theo tỷ lệ 80:20 có phân tầng để bảo toàn tỷ lệ các lớp hiếm, tìm kiếm lưới siêu tham số trên độ sâu tối đa ($\text{max\_depth} \in \{3, 5, 10\}$) và số lượng cây ($\text{n\_estimators} \in \{5, 10, 30\}$), sau đó đánh giá toàn diện bằng các chỉ số tổng hợp, ma trận nhầm lẫn từng lớp và mức độ đóng góp đặc trưng theo tiêu chí Gini.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{training_pipeline.png}
+    \caption{Tổng quan quy trình thu thập, tiền xử lý dữ liệu và huấn luyện Random Forest Classifier trên CSE-CIC-IDS2018.}
+    \label{fig:intro_pipeline}
+\end{figure}

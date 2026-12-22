@@ -1,0 +1,159 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Kết quả khảo sát lưới siêu tham số (Grid Search)}
+
+Kết quả thực nghiệm của toàn bộ 9 cấu hình siêu tham số trên tập huấn luyện (2.508.772 mẫu) và tập kiểm thử (627.194 mẫu) được tổng hợp trong Bảng~\ref{tab:grid_results} và trực quan hóa trên Hình~\ref{fig:grid_heatmap}.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả tìm kiếm lưới siêu tham số cho Random Forest Classifier.}
+\label{tab:grid_results}
+\footnotesize
+\begin{tabular}{r r r r r r r r}
+\toprule
+$\text{max\_depth}$ & $\text{n\_estimators}$ & \textbf{F1 train} & \textbf{Acc test} & \textbf{Prec test} & \textbf{Rec test} & \textbf{F1 test} & \textbf{Fit (giây)} \\
+\midrule
+3 & 5 & 0,9353 & 0,9425 & 0,9449 & 0,9425 & 0,9356 & 7,99 \\
+3 & 10 & 0,9341 & 0,9417 & 0,9452 & 0,9417 & 0,9344 & 8,45 \\
+3 & 30 & 0,9362 & 0,9438 & 0,9475 & 0,9438 & 0,9365 & 19,83 \\
+5 & 5 & 0,9984 & 0,9985 & 0,9983 & 0,9985 & 0,9984 & 8,24 \\
+5 & 10 & 0,9980 & 0,9980 & 0,9979 & 0,9980 & 0,9979 & 11,44 \\
+5 & 30 & 0,9981 & 0,9982 & 0,9980 & 0,9982 & 0,9981 & 25,76 \\
+\textbf{10} & \textbf{5} & \textbf{0,9996} & \textbf{0,9996} & \textbf{0,9996} & \textbf{0,9996} & \textbf{0,9996} & \textbf{12,18} \\
+10 & 10 & 0,9995 & 0,9995 & 0,9995 & 0,9995 & 0,9995 & 16,28 \\
+10 & 30 & 0,9995 & 0,9996 & 0,9996 & 0,9996 & 0,9995 & 42,76 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cấu hình $\text{max\_depth} = 10$, $\text{n\_estimators} = 5$ đạt \textbf{Weighted F1 = 0,9996} (giá trị trước làm tròn 0,999617) và \textbf{Accuracy = 0,9996} (0,999649) chỉ trong \textbf{12,18 giây} huấn luyện --- nhanh gấp \textbf{3,5 lần} so với cấu hình 30 cây (42,76 giây) trong khi đạt hiệu năng tương đương hoặc nhỉnh hơn ở chữ số thập phân thứ tư.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{grid_heatmap_f1_acc.png}
+    \caption{Biểu đồ nhiệt kết quả Grid Search (Weighted F1 và Accuracy trên tập kiểm thử).}
+    \label{fig:grid_heatmap}
+\end{figure}
+
+\subsection{Hiệu năng chi tiết của mô hình tốt nhất trên từng lớp}
+
+Đánh giá chi tiết mô hình tối ưu ($\text{max\_depth} = 10$, $\text{n\_estimators} = 5$) trên \textbf{627.194 mẫu kiểm thử} cho thấy sự phân hóa rõ rệt giữa nhóm lớp đa số và nhóm lớp thiểu số (Bảng~\ref{tab:cls_report}).
+
+\begin{table}[H]
+\centering
+\caption{Báo cáo phân loại chi tiết theo từng lớp trên tập kiểm thử (627.194 mẫu).}
+\label{tab:cls_report}
+\begin{tabular}{l r r r r}
+\toprule
+\textbf{Lớp nhãn (\texttt{Label})} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Support (mẫu test)} \\
+\midrule
+\texttt{Benign} & 0,9997 & 0,9998 & 0,9998 & 449.482 \\
+\texttt{Bot} & 0,9983 & 0,9991 & 0,9987 & 57.238 \\
+\texttt{DoS attacks-Hulk} & 1,0000 & 1,0000 & 1,0000 & 92.383 \\
+\texttt{DoS attacks-SlowHTTPTest} & 1,0000 & 1,0000 & 1,0000 & 27.978 \\
+\texttt{Brute Force -Web} & 1,0000 & 0,2500 & 0,4000 & 72 \\
+\texttt{Brute Force -XSS} & 1,0000 & 0,6000 & 0,7500 & 30 \\
+\texttt{SQL Injection} & 1,0000 & 0,2727 & 0,4286 & 11 \\
+\midrule
+\textbf{Accuracy tổng thể} & --- & --- & \textbf{0,9996} & \textbf{627.194} \\
+\textbf{Macro Avg} & \textbf{0,9997} & \textbf{0,7317} & \textbf{0,7967} & \textbf{627.194} \\
+\textbf{Weighted Avg} & \textbf{0,9996} & \textbf{0,9996} & \textbf{0,9996} & \textbf{627.194} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích ma trận nhầm lẫn (Confusion Matrix)}
+
+Kết hợp ma trận nhầm lẫn theo số lượng tuyệt đối (Hình~\ref{fig:cm_counts}), chuẩn hóa theo hàng (Hình~\ref{fig:cm_norm}) và phân bố đối chiếu lớp (Hình~\ref{fig:class_dist_comp}), trong tổng số \textbf{627.194} mẫu kiểm thử chỉ có \textbf{220 mẫu bị dự đoán sai} (tỷ lệ lỗi 0,0351\%), nhưng phân bố lỗi tập trung vào các lớp tấn công web thiểu số:
+\begin{itemize}
+    \item \textbf{\texttt{DoS attacks-Hulk} (92.383 mẫu) \& \texttt{DoS attacks-SlowHTTPTest} (27.978 mẫu)}: Đạt \textbf{100\% Recall} (92.383/92.383 và 27.978/27.978), không có bất kỳ mẫu nào bị nhầm lẫn.
+    \item \textbf{\texttt{Benign} (449.482 mẫu)}: Dự đoán đúng \textbf{449.386} mẫu (Recall \textbf{99,98\%}), chỉ có \textbf{96} mẫu bị nhận nhầm thành \texttt{Bot} (0,02\%).
+    \item \textbf{\texttt{Bot} (57.238 mẫu)}: Dự đoán đúng \textbf{57.188} mẫu (Recall \textbf{99,91\%}), có \textbf{50} mẫu bị nhận nhầm thành \texttt{Benign} (0,09\%).
+    \item \textbf{Nhóm tấn công web thiểu số}:
+    \begin{itemize}
+        \item \textbf{\texttt{Brute Force -Web} (72 mẫu)}: Nhận diện đúng \textbf{18} mẫu (\textbf{Recall = 25,00\%}), còn \textbf{54} mẫu (\textbf{75,00\%}) bị phân loại nhầm thành \texttt{Benign}.
+        \item \textbf{\texttt{Brute Force -XSS} (30 mẫu)}: Nhận diện đúng \textbf{18} mẫu (\textbf{Recall = 60,00\%}), còn \textbf{12} mẫu (\textbf{40,00\%}) bị phân loại nhầm thành \texttt{Benign}.
+        \item \textbf{\texttt{SQL Injection} (11 mẫu)}: Nhận diện đúng \textbf{3} mẫu (\textbf{Recall = 27,27\%}), còn \textbf{8} mẫu (\textbf{72,73\%}) bị phân loại nhầm thành \texttt{Benign}.
+    \end{itemize}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{confusion_matrix_counts.png}
+        \caption{Số lượng tuyệt đối.}
+        \label{fig:cm_counts}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{confusion_matrix_norm.png}
+        \caption{Chuẩn hóa theo hàng (Recall).}
+        \label{fig:cm_norm}
+    \end{subfigure}
+    \caption{Ma trận nhầm lẫn của mô hình Random Forest tốt nhất trên tập kiểm thử.}
+    \label{fig:cm_both}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{class_distribution_comparison.png}
+    \caption{So sánh phân bố số lượng mẫu thực tế và dự đoán theo từng lớp trên tập kiểm thử.}
+    \label{fig:class_dist_comp}
+\end{figure}
+
+\subsection{Phân tích Top 20 đặc trưng quan trọng nhất}
+
+Trong tổng số 78 đặc trưng có \textbf{66 đặc trưng đóng góp giá trị khác 0} và \textbf{12 đặc trưng có độ quan trọng bằng 0,0} (gồm \textbf{10 cột hằng số} hoàn toàn trên 3 ngày thu thập như \texttt{Bwd PSH Flags}, \texttt{Fwd URG Flags}, \texttt{Bwd Byts/b Avg}, \texttt{CWE Flag Count}, cùng 2 đặc trưng không được chọn tách nút là \texttt{Active Std} và \texttt{Fwd PSH Flags}). Top 20 đặc trưng dẫn đầu (Bảng~\ref{tab:top20_features} và Hình~\ref{fig:top20_features}) chiếm tới \textbf{91,62\%} tổng điểm quan trọng của toàn mô hình.
+
+\begin{table}[H]
+\centering
+\caption{Top 20 đặc trưng quan trọng nhất theo tiêu chí Gini Importance.}
+\label{tab:top20_features}
+\footnotesize
+\begin{tabular}{r l r l}
+\toprule
+\textbf{Hạng} & \textbf{Tên đặc trưng (\texttt{Feature})} & \textbf{Importance} & \textbf{Nhóm thông tin mạng} \\
+\midrule
+1 & \texttt{Init Fwd Win Byts} & 0,1105 & Kích thước cửa sổ TCP khởi tạo chiều đi \\
+2 & \texttt{Pkt Len Var} & 0,1047 & Phương sai độ dài gói tin trong luồng \\
+3 & \texttt{Fwd Header Len} & 0,0690 & Tổng kích thước header các gói chiều đi \\
+4 & \texttt{Fwd Seg Size Min} & 0,0615 & Kích thước phân đoạn tối thiểu chiều đi \\
+5 & \texttt{Dst Port} & 0,0573 & Cổng dịch vụ đích (HTTP 80/443, v.v.) \\
+6 & \texttt{Fwd Pkts/s} & 0,0554 & Tốc độ gói tin chiều đi mỗi giây \\
+7 & \texttt{Flow IAT Max} & 0,0491 & Khoảng thời gian giữa 2 gói lớn nhất trong luồng \\
+8 & \texttt{Fwd IAT Tot} & 0,0440 & Tổng thời gian giãn cách giữa các gói chiều đi \\
+9 & \texttt{Flow IAT Min} & 0,0427 & Khoảng thời gian giữa 2 gói nhỏ nhất trên toàn luồng (2 chiều) \\
+10 & \texttt{TotLen Fwd Pkts} & 0,0404 & Tổng dung lượng gói chiều đi \\
+11 & \texttt{Flow Byts/s} & 0,0404 & Tốc độ truyền dữ liệu byte/giây của luồng \\
+12 & \texttt{Tot Fwd Pkts} & 0,0333 & Tổng số gói tin chiều đi \\
+13 & \texttt{PSH Flag Cnt} & 0,0319 & Số lượng cờ TCP PSH (đẩy dữ liệu) \\
+14 & \texttt{TotLen Bwd Pkts} & 0,0305 & Tổng dung lượng gói chiều về \\
+15 & \texttt{Fwd IAT Mean} & 0,0283 & Thời gian giãn cách trung bình chiều đi \\
+16 & \texttt{Bwd Seg Size Avg} & 0,0280 & Kích thước phân đoạn trung bình chiều về \\
+17 & \texttt{Fwd IAT Min} & 0,0275 & Thời gian giãn cách nhỏ nhất giữa 2 gói riêng chiều đi \\
+18 & \texttt{Fwd Pkt Len Max} & 0,0228 & Độ dài gói lớn nhất chiều đi \\
+19 & \texttt{Pkt Len Mean} & 0,0216 & Độ dài trung bình của gói tin \\
+20 & \texttt{Down/Up Ratio} & 0,0172 & Tỷ lệ lưu lượng tải xuống / tải lên \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{top20_feature_importances.png}
+    \caption{Xếp hạng Top 20 đặc trưng quan trọng nhất của mô hình Random Forest.}
+    \label{fig:top20_features}
+\end{figure}
+
+\subsection{Phân tích ý nghĩa kết quả}
+
+\subsubsection{Ý nghĩa về mặt học thuật}
+
+Sự đối lập giữa \textbf{Weighted F1 = 0,9996} và \textbf{Macro F1 = 0,7967} (\textit{Macro Recall} = 0,7317) phản ánh trực tiếp thiên lệch của tiêu chí tách nút Gini trước tỷ lệ mất cân bằng \textbf{42.404:1} giữa \texttt{Benign} (2.247.407 mẫu) và \texttt{SQL Injection} (53 mẫu), khiến 40\%--75\% mẫu tấn công web thiểu số bị hấp thụ về nhãn \texttt{Benign}. Về độ nhạy siêu tham số, bước nhảy \textit{Weighted F1} từ \textbf{0,9356} ($\text{max\_depth} = 3$) lên \textbf{0,9984} ($\text{max\_depth} = 5$) và bão hòa ở \textbf{0,9996} ($\text{max\_depth} = 10$), trong khi tăng $\text{n\_estimators}$ từ 5 lên 30 không cải thiện hiệu năng nhưng kéo dài thời gian huấn luyện từ \textbf{12,18 giây} lên \textbf{42,76 giây}, cho thấy dấu hiệu lưu lượng mạng có cấu trúc phân nhánh điều kiện theo tầng. Ngoài ra, 78 đặc trưng thống kê tầng giao vận (L3/L4) phân tách rất tốt \texttt{DoS} và \texttt{Bot} (99,91\%--100\% Recall) nhưng khó tách biệt các tấn công tầng ứng dụng (L7) mang payload độc hại trong HTTP/HTTPS.
+
+\subsubsection{Ý nghĩa về mặt áp dụng thực tế}
+
+Với cấu hình gọn nhẹ ($\text{max\_depth} = 10$, $\text{n\_estimators} = 5$, huấn luyện 12,18 giây), mỗi luồng suy luận chỉ tốn tối đa $5 \times 10 = 50$ phép so sánh ngưỡng đơn giản, phù hợp làm cảm biến lọc tuyến đầu thông lượng cao cho \texttt{DoS} và \texttt{Botnet}. Trên góc độ vận hành SOC, \textbf{Precision = 1,0000} trên các lớp tấn công web và DoS giúp giảm thiểu báo động giả (\textit{Alert Fatigue}), song mức \textbf{Recall = 0,25--0,60} ở tấn công web khẳng định IDS tầng luồng bắt buộc phải kết hợp cùng tường lửa ứng dụng web (WAF) và phân tích HTTP payload theo kiến trúc phòng thủ chiều sâu. Đồng thời, loại bỏ \textbf{12 đặc trưng có độ quan trọng 0,0} (trong đó có 10 cột hằng số) và ưu tiên \textbf{Top 20 đặc trưng cốt lõi} (chiếm \textbf{91,62\%} tổng đóng góp) giúp tối ưu đáng kể tài nguyên trích xuất dữ liệu cảm biến mạng và lưu trữ SIEM.

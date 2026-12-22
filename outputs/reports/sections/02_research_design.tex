@@ -1,0 +1,80 @@
+\section{Research Design}
+\label{sec:research_design}
+
+\subsection{Tổng quan về Dataset CSE-CIC-IDS2018}
+
+\subsubsection{Nguồn gốc và cấu trúc 3 tập dữ liệu theo ngày}
+
+Nghiên cứu sử dụng 3 tập dữ liệu lưu lượng mạng dạng bảng thuộc bộ chuẩn \textbf{CSE-CIC-IDS2018}~\cite{csecicids2018}, được trích xuất từ lưu lượng mạng bằng công cụ CICFlowMeter với \textbf{80 cột chung} (gồm 78 đặc trưng lưu lượng số, 1 trường dấu thời gian và 1 cột nhãn mục tiêu), được tổng hợp trong Bảng~\ref{tab:raw_files}.
+
+\begin{table}[H]
+\centering
+\caption{Thông tin chi tiết 3 tập dữ liệu CSV thô của CSE-CIC-IDS2018.}
+\label{tab:raw_files}
+\footnotesize
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{4.3cm} r r c >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{STT} & \textbf{Tập dữ liệu theo ngày thu thập} & \textbf{Dung lượng (bytes)} & \textbf{Số dòng thô} & \textbf{Cột} & \textbf{Các nhãn có trong tập dữ liệu (trước làm sạch)} \\
+\midrule
+1 & \nolinkurl{Friday-02-03-2018_TrafficForML_CICFlowMeter.csv} & 352.368.373 & 1.048.575 & 80 & \texttt{Benign} (762.384), \texttt{Bot} (286.191) \\
+2 & \nolinkurl{Friday-16-02-2018_TrafficForML_CICFlowMeter.csv} & 333.723.605 & 1.048.575 & 80 & \texttt{DoS attacks-Hulk} (461.912), \texttt{Benign} (446.772), \texttt{DoS attacks-SlowHTTPTest} (139.890), \texttt{Label} (1 dòng tiêu đề lặp) \\
+3 & \nolinkurl{Friday-23-02-2018_TrafficForML_CICFlowMeter.csv} & 382.840.456 & 1.048.575 & 80 & \texttt{Benign} (1.048.009), \texttt{Brute Force -Web} (362), \texttt{Brute Force -XSS} (151), \texttt{SQL Injection} (53) \\
+\midrule
+\textbf{Tổng} & \textbf{3 tập dữ liệu hợp nhất} & \textbf{1.068.932.434} & \textbf{3.145.725} & \textbf{80} & \textbf{7 lớp nhãn hợp lệ + 1 dòng tiêu đề lặp} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Vấn đề chất lượng dữ liệu và biến động kích thước qua làm sạch}
+
+Khảo sát thống kê trên dữ liệu thô ghi nhận 4 vấn đề cốt lõi chi phối thiết kế tiền xử lý:
+\begin{enumerate}
+    \item \textbf{Dòng tiêu đề lặp lẫn trong dữ liệu (\textit{embedded header})}: Tập ngày \texttt{16/02/2018} chứa \textbf{1 dòng tiêu đề lặp} nằm lẫn trong phần bản ghi. Nếu không loại bỏ trước khi hợp nhất, toàn bộ 80 cột của tập này bị đọc thành kiểu chuỗi, gây xung đột kiểu dữ liệu khi ghép với hai ngày còn lại.
+    \item \textbf{Giá trị vô cực và khuyết thiếu}: Do thời lượng luồng bằng 0 phát sinh phép chia cho 0 khi tính tốc độ truyền tải, dữ liệu thô xuất hiện \textbf{13.204 ô vô cực (\texttt{inf/-inf})} tập trung tại các cột tốc độ luồng cùng \textbf{6.312 ô khuyết thiếu ban đầu} ở chỉ số tốc độ byte (\texttt{Flow Byts/s}). Sau khi quy đổi toàn bộ giá trị vô cực về khuyết thiếu, tổng số ô thiếu là \textbf{19.516 ô}, phân bố đúng trên 2 đặc trưng: \texttt{Flow Byts/s} (\textbf{9.758 ô}, chiếm \textbf{0,31\%}) và \texttt{Flow Pkts/s} (\textbf{9.758 ô}, chiếm \textbf{0,31\%}).
+    \item \textbf{Biến động số dòng và cấu trúc cột trước/sau làm sạch}:
+    \begin{itemize}
+        \item \textbf{Dữ liệu thô ban đầu}: 3.145.725 dòng $\times$ 80 cột (78 đặc trưng số + 1 trường thời gian + 1 nhãn phân loại).
+        \item \textbf{Sau hợp nhất \& xóa dòng tiêu đề lặp}: 3.145.724 dòng $\times$ 80 cột.
+        \item \textbf{Sau lọc bản ghi khuyết thiếu}: 3.135.966 dòng $\times$ 80 cột (loại bỏ 9.758 bản ghi chứa giá trị thiếu; toàn bộ 9.758 bản ghi này đều thuộc lớp \texttt{Benign}).
+        \item \textbf{Sau loại bỏ dấu thời gian \& mã hóa nhãn}: 3.135.966 dòng $\times$ 80 cột gồm đúng \textbf{78 đặc trưng số} (41 đặc trưng kiểu số nguyên và 37 đặc trưng kiểu số thực), giữ nguyên nhãn gốc để đối chiếu và bổ sung 1 cột nhãn đã mã hóa số nguyên (0--6).
+    \end{itemize}
+    \item \textbf{Mất cân bằng lớp cực đoan (\textit{extreme class imbalance})}: Lưu lượng bình thường (\texttt{Benign}) chiếm hơn 71\% tổng số luồng, trong khi cả ba loại tấn công ứng dụng web cộng lại chỉ có 566 mẫu (chưa tới 0,02\% dữ liệu), như thống kê chi tiết ở Bảng~\ref{tab:label_dist} và Hình~\ref{fig:dataset_preview}.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Phân bố 7 lớp nhãn trước và sau bước làm sạch giá trị khuyết thiếu.}
+\label{tab:label_dist}
+\begin{tabular}{r l r r r}
+\toprule
+\textbf{Mã nhãn} & \textbf{Nhãn (\texttt{Label})} & \textbf{Trước lọc khuyết thiếu} & \textbf{Sau làm sạch} & \textbf{Tỷ lệ (\%)} \\
+\midrule
+0 & \texttt{Benign} & 2.257.165 & 2.247.407 & 71,6655\% \\
+1 & \texttt{Bot} & 286.191 & 286.191 & 9,1261\% \\
+2 & \texttt{Brute Force -Web} & 362 & 362 & 0,0115\% \\
+3 & \texttt{Brute Force -XSS} & 151 & 151 & 0,0048\% \\
+4 & \texttt{DoS attacks-Hulk} & 461.912 & 461.912 & 14,7295\% \\
+5 & \texttt{DoS attacks-SlowHTTPTest} & 139.890 & 139.890 & 4,4608\% \\
+6 & \texttt{SQL Injection} & 53 & 53 & 0,0017\% \\
+\midrule
+\textbf{Tổng} & \textbf{7 lớp} & \textbf{3.145.724} & \textbf{3.135.966} & \textbf{100,0000\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dataset_preview.png}
+    \caption{Xem trước mẫu dữ liệu sau mã hóa và phân bố 7 lớp nhãn trên toàn tập sạch.}
+    \label{fig:dataset_preview}
+\end{figure}
+
+\subsection{Các lựa chọn thiết kế tiền xử lý và chia tập dữ liệu}
+
+Thay vì xử lý rời rạc từng tệp, quy trình thiết kế thống nhất các nguyên tắc tiền xử lý nhằm đảm bảo tính nhất quán kiểu dữ liệu và chống rò rỉ thông tin (\textit{data leakage}):
+\begin{enumerate}
+    \item \textbf{Đồng bộ lược đồ và làm sạch nhiễu kiểu dữ liệu}: Lấy giao tập cột chung giữa các ngày thu thập (80 cột), loại bỏ các dòng có nhãn rỗng hoặc lặp tiêu đề, đồng thời ép kiểu toàn bộ đặc trưng lưu lượng về dạng số trước khi chuyển đổi các giá trị vô cực (\texttt{inf/-inf}) sang khuyết thiếu (\texttt{NaN}).
+    \item \textbf{Kiểm soát khuyết thiếu theo ngưỡng 11,78\%}: Thống kê tỷ lệ khuyết thiếu theo từng cột và áp dụng ngưỡng loại cột \textbf{11,78\%}~\cite{hasan2024}. Vì hai cột chứa giá trị thiếu đều chỉ ở mức \textbf{0,31\%} (rất nhỏ so với ngưỡng), toàn bộ 78 đặc trưng lưu lượng được giữ nguyên; chỉ loại bỏ trực tiếp 9.758 bản ghi chứa giá trị thiếu để bảo toàn tính toàn vẹn số liệu.
+    \item \textbf{Loại bỏ trường thời gian và mã hóa nhãn}: Trường dấu thời gian (\texttt{Timestamp}) được loại bỏ hoàn toàn trước khi huấn luyện vì mỗi ngày thu thập tương ứng với một kịch bản tấn công riêng biệt; nếu giữ lại, mô hình sẽ học thuộc khung thời gian thu thập thay vì học hành vi mạng thực chất. Nhãn mục tiêu dạng chuỗi được ánh xạ sang số nguyên liên tục từ 0 đến 6 theo thứ tự chữ cái.
+    \item \textbf{Phân chia tập dữ liệu có phân tầng}: Dữ liệu sạch (3.135.966 mẫu) được tách theo tỷ lệ \textbf{80:20} với kỹ thuật lấy mẫu phân tầng theo nhãn mục tiêu và hạt giống ngẫu nhiên cố định, tạo thành \textbf{2.508.772 mẫu huấn luyện} và \textbf{627.194 mẫu kiểm thử}. Cách chia này đảm bảo ngay cả lớp hiếm nhất là \texttt{SQL Injection} (53 mẫu) vẫn hiện diện đúng tỷ lệ ở cả hai tập (42 mẫu huấn luyện, 11 mẫu kiểm thử).
+\end{enumerate}

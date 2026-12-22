@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\addto\captionsvietnamese{\renewcommand{\refname}{Tài liệu tham khảo}}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\emergencystretch=2em
+\def\UrlBreaks{\do\/\do-\do\_\do.}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Phân loại mối đe dọa mạng trên tập dữ liệu CSE-CIC-IDS2018 bằng Random Forest Classifier},
+    pdfauthor={Báo cáo nghiên cứu và đánh giá hệ thống IDS}
+}
+
+\renewcommand{\arraystretch}{1.15}
+
+\title{\textbf{Phân Loại Mối Đe Dọa Mạng Trên Dữ Liệu Lưu Lượng CSE-CIC-IDS2018 Bằng Random Forest Classifier}\\[0.4em]
+\large Báo cáo nghiên cứu: Thiết kế quy trình, đánh giá thực nghiệm và phân tích ứng dụng SOC}
+\author{Lê Quang Dũng-20416172}
+\date{Tháng 12 năm 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Báo cáo này trình bày thiết kế quy trình xử lý, kết quả thực nghiệm và phân tích chuyên sâu đối với mô hình \textit{Random Forest Classifier} cho bài toán phân loại đa lớp lưu lượng mạng trên 3 ngày thu thập thuộc bộ dữ liệu chuẩn \textbf{CSE-CIC-IDS2018} (\nolinkurl{02/03/2018}, \nolinkurl{16/02/2018}, \nolinkurl{23/02/2018}). Từ 3.145.725 bản ghi thô ban đầu gồm 80 cột, quy trình tiền xử lý đã loại bỏ bản ghi tiêu đề lặp, chuẩn hóa kiểu dữ liệu, quy đổi 13.204 ô vô cực sang khuyết thiếu, lọc bỏ 9.758 bản ghi thiếu dữ liệu, loại bỏ dấu thời gian và mã hóa 7 lớp nhãn sang dạng số nguyên, tạo thành tập dữ liệu sạch gồm 3.135.966 mẫu với 78 đặc trưng số. Trên tập kiểm thử phân tầng gồm 627.194 mẫu (20\%), cấu hình tối ưu thu được từ tìm kiếm lưới đạt \textbf{Accuracy = 0,9996} và \textbf{Weighted F1 = 0,9996} trong 12,18 giây huấn luyện với 5 cây quyết định độ sâu tối đa 10. Bên cạnh hiệu năng vượt trội trên lưu lượng bình thường, Botnet và DoS, phân tích sự đối lập giữa \textbf{Weighted F1 (0,9996)} và \textbf{Macro F1 (0,7967)} làm rõ thiên lệch của hàm mất mát Gini trước dữ liệu mất cân bằng cực đoan, giới hạn quan sát của đặc trưng tầng giao vận (L3/L4) đối với tấn công tầng ứng dụng (L7), và các hàm ý trực tiếp cho việc triển khai cảm biến tuyến đầu cũng như kiến trúc phòng thủ chiều sâu tại trung tâm điều hành an ninh mạng (SOC).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_introduction}
+\input{sections/02_research_design}
+\input{sections/03_implementation}
+\input{sections/04_results}
+\input{sections/05_discussion}
+
+\begin{thebibliography}{9}
+\bibitem{hasan2024}
+Asad Hasan (2024), \textit{Application of Machine Learning on Cyber Threat Intelligence Data}, Master's Thesis.
+
+\bibitem{csecicids2018}
+Communications Security Establishment (CSE) \& Canadian Institute for Cybersecurity (CIC) (2018), \textit{A Realistic Cyber Defense Dataset (CSE-CIC-IDS2018)}, AWS Open Data Registry (\nolinkurl{s3://cse-cic-ids2018}).
+
+\bibitem{breiman2001}
+L. Breiman (2001), \textit{Random Forests}, Machine Learning, Vol. 45, No. 1, pp. 5--32.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,30 @@
+\section{Future Development}
+\label{sec:future_development}
+
+Dựa trên các phát hiện về mặt học thuật và vận hành thực tiễn từ thực nghiệm hiện tại, các hướng phát triển tiếp theo được đề xuất gồm:
+
+\subsection{Xử lý mất cân bằng lớp cho nhóm tấn công ứng dụng web}
+
+Để khắc phục độ phủ thấp trên 3 lớp thiểu số (\texttt{Brute Force -Web}: 25,00\%, \texttt{SQL Injection}: 27,27\%, \texttt{Brute Force -XSS}: 60,00\%), cần triển khai:
+\begin{itemize}
+    \item \textbf{Gán trọng số lớp theo nghịch đảo tần suất}: Phạt nặng hơn khi phân loại sai các lớp thiểu số ngay trong hàm mục tiêu Gini mà không làm phình kích thước dữ liệu huấn luyện.
+    \item \textbf{Tái lấy mẫu có kiểm soát trên tập huấn luyện}: Kết hợp giảm mẫu có chọn lọc (\textit{undersampling}) ở lớp \texttt{Benign} (2,24 triệu mẫu) hoặc sinh mẫu tổng hợp (\textit{SMOTE / ADASYN}) \textbf{chỉ áp dụng sau khi đã tách tập kiểm thử} để tránh rò rỉ dữ liệu và nâng cao \textit{Macro F1}.
+\end{itemize}
+
+\subsection{Chuẩn hóa quy trình kiểm định chéo và tinh gọn không gian đặc trưng}
+
+\begin{itemize}
+    \item Áp dụng \textbf{kiểm định chéo phân tầng 5 phần (\textit{5-fold Stratified Cross-Validation})} hoặc tách riêng tập kiểm định (\textit{Validation Set}) để chọn siêu tham số tối ưu theo \textbf{Macro F1-score} / \textbf{PR-AUC}, giữ tập kiểm thử hoàn toàn độc lập cho bước đánh giá cuối cùng.
+    \item Loại bỏ \textbf{10 cột hằng số} hoàn toàn ngay từ bước tiền xử lý (cùng rà soát 2 đặc trưng có độ quan trọng 0,0 là \texttt{Active Std} và \texttt{Fwd PSH Flags}) nhằm giảm số chiều đặc trưng từ 78 xuống 66--68, rút ngắn thời gian trích xuất và huấn luyện mà không ảnh hưởng độ chính xác.
+\end{itemize}
+
+\subsection{Mở rộng mô hình đối chứng}
+
+Thử nghiệm và đối sánh công bằng trên cùng tập chia dữ liệu với các thuật toán tăng cường độ dốc (\textit{Gradient Boosting}) chuyên trị dữ liệu bảng mất cân bằng như \textbf{XGBoost}, \textbf{LightGBM} hoặc \textbf{CatBoost} (kết hợp trọng số lớp hoặc hàm mất mát \textit{Focal Loss}), đồng thời mở rộng dải độ sâu và số cây khi chạy kiểm định chéo.
+
+\subsection{Mở rộng dữ liệu đa ngày và kết hợp thông tin tầng ứng dụng (L7) / CTI}
+
+\begin{itemize}
+    \item Mở rộng thực nghiệm sang \textbf{toàn bộ 10 ngày thu thập} của CSE-CIC-IDS2018 để bao phủ thêm các nhóm tấn công khác như \textit{DDoS (HOIC, LOIC-UDP)}, \textit{Infiltration}, \textit{SSH-Bruteforce} và \textit{FTP-Bruteforce}, đồng thời gia tăng số lượng mẫu tấn công web.
+    \item Kết hợp đặc trưng thống kê lưu lượng L3/L4 với các nguồn dữ liệu tầng ứng dụng L7 (nhật ký HTTP, độ dài/entropy URI, mã phản hồi web) hoặc dữ liệu tình báo mối đe dọa mạng (\textbf{CTI} / danh sách IOC) nhằm khắc phục giới hạn quan sát của thống kê luồng đối với \texttt{SQL Injection} và \texttt{XSS}.
+\end{itemize}

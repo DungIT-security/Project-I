@@ -1,0 +1,9 @@
+{
+  "0": "Benign",
+  "1": "Bot",
+  "2": "Brute Force -Web",
+  "3": "Brute Force -XSS",
+  "4": "DoS attacks-Hulk",
+  "5": "DoS attacks-SlowHTTPTest",
+  "6": "SQL Injection"
+}
